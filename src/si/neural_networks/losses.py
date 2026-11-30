@@ -31,29 +31,32 @@ class MeanSquaredError(LossFunction):
 
 
 class BinaryCrossEntropy(LossFunction):
-    """Entropia cruzada binária: L = - soma (y log(y*) + (1-y) log(1-y*))."""
+    """
+    Entropia cruzada binária, média sobre o batch:
+    L = - 1/n * soma (y log(y*) + (1-y) log(1-y*)).
+    """
 
     def loss(self, y_true, y_pred):
         p = np.clip(y_pred, 1e-15, 1 - 1e-15)
-        return -np.sum(y_true * np.log(p) + (1 - y_true) * np.log(1 - p))
+        return -np.sum(y_true * np.log(p) + (1 - y_true) * np.log(1 - p)) / len(y_true)
 
     def derivative(self, y_true, y_pred):
-        # dL/dY = -Y/Y* + (1-Y)/(1-Y*)
+        # dL/dY = (-Y/Y* + (1-Y)/(1-Y*)) / n
         p = np.clip(y_pred, 1e-15, 1 - 1e-15)
-        return -y_true / p + (1 - y_true) / (1 - p)
+        return (-y_true / p + (1 - y_true) / (1 - p)) / len(y_true)
 
 
 class CategoricalCrossEntropy(LossFunction):
     """
-    Entropia cruzada categórica (multi-classe, y em one-hot):
-    L = - soma (y log(y*)).
+    Entropia cruzada categórica (multi-classe, y em one-hot), média sobre o batch:
+    L = - 1/n * soma (y log(y*)).
     """
 
     def loss(self, y_true, y_pred):
         p = np.clip(y_pred, 1e-15, 1 - 1e-15)
-        return -np.sum(y_true * np.log(p))
+        return -np.sum(y_true * np.log(p)) / len(y_true)
 
     def derivative(self, y_true, y_pred):
-        # dL/dY = -Y/Y*
+        # dL/dY = -Y/Y* / n
         p = np.clip(y_pred, 1e-15, 1 - 1e-15)
-        return -y_true / p
+        return -y_true / p / len(y_true)

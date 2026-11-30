@@ -101,7 +101,9 @@ class NeuralNetwork:
                 self._backward(error)
 
             # loss e métrica da época, com os dados todos
-            predictions = self._forward(X, training=False)
+            # (por blocos: com camadas convolucionais, passar tudo de uma vez gasta demasiada memória)
+            predictions = np.concatenate([self._forward(X[i:i + 1000], training=False)
+                                          for i in range(0, n_samples, 1000)])
             loss_value = self.loss.loss(y, predictions)
             if self.metric is not None:
                 metric_value = self.metric(dataset.y, self._match(dataset.y, predictions))

@@ -97,3 +97,9 @@ class SoftmaxActivation(ActivationLayer):
     def derivative(self, input):
         s = self.activation_function(input)
         return s * (1 - s)
+
+    def backward_propagation(self, output_error):
+        # Produto Jacobiano-vetor do softmax:
+        # dX_i = s_i * (E_i - sum_j E_j * s_j)
+        s = self.output
+        return s * (output_error - np.sum(output_error * s, axis=-1, keepdims=True))

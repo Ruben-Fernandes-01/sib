@@ -43,7 +43,7 @@ class TestLosses(unittest.TestCase):
         np.testing.assert_allclose(num, L.derivative(self.y_true, self.y_pred), atol=1e-8)
 
     def test_bce_value(self):
-        expected = -np.sum(self.y_true * np.log(self.y_pred) + (1 - self.y_true) * np.log(1 - self.y_pred))
+        expected = -np.sum(self.y_true * np.log(self.y_pred) + (1 - self.y_true) * np.log(1 - self.y_pred)) / 4
         self.assertAlmostEqual(BinaryCrossEntropy().loss(self.y_true, self.y_pred), expected)
 
     def test_bce_gradient_check(self):
@@ -58,7 +58,7 @@ class TestLosses(unittest.TestCase):
         self.assertTrue(np.all(np.isfinite(L.derivative(self.y_true, extreme))))
 
     def test_cce_value(self):
-        expected = -(np.log(0.7) + np.log(0.8) + np.log(0.6))
+        expected = -(np.log(0.7) + np.log(0.8) + np.log(0.6)) / 3
         self.assertAlmostEqual(CategoricalCrossEntropy().loss(self.one_hot, self.probs), expected)
 
     def test_cce_gradient_check(self):
